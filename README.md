@@ -30,6 +30,14 @@ npm run build
 
 The invoice tests render a real PDF from a deterministic listing fixture, parse every page, verify Letter dimensions and required content, guard all pages against clipping, confirm an image is embedded, and rasterize page one to check its visual density and brand color balance. A position snapshot catches unintended layout shifts.
 
+## Major design choices
+
+- **A focused interface:** the page asks for one URL, shows only the key listing details needed for confirmation, and keeps the PDF download as the primary action.
+- **Server-side Garage requests:** Next.js routes fetch Garage's public API so browser CORS rules do not affect the experience and raw upstream data is not trusted directly by the UI.
+- **A normalized listing model:** API fields are reduced to invoice-safe data, while Garage's attribute UUIDs are mapped centrally into readable specifications with consistent units and labels.
+- **A deliberate PDF hierarchy:** the first page contains the truck, headline facts, pricing table, and total. Specifications begin on page two with explicit clearance from their grid, followed by the complete listing description.
+- **Layout-aware tests:** tests validate content, page size, printable bounds, section separation, heading clearance, image presence, brand-color balance, and a first-page position snapshot.
+
 ## Architecture
 
 - `GET /api/listings/[id]` validates the UUID, calls `https://api.shopgarage.com/listings/{id}` on the server, and returns a deliberately normalized subset of the response.

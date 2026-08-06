@@ -246,6 +246,32 @@ describe("InvoiceDocument", () => {
     }
   });
 
+  it("keeps the specifications grid separate from the pricing table and heading", async () => {
+    const pricingPage = await pdf.getPage(1);
+    const specificationsPage = await pdf.getPage(2);
+    const pricingContent = await pricingPage.getTextContent();
+    const specificationsContent = await specificationsPage.getTextContent();
+    const pricingText = pricingContent.items
+      .filter(isPositionedText)
+      .map((item) => item.str)
+      .join(" ");
+    const specificationItems = specificationsContent.items.filter(isPositionedText);
+    const specificationsText = specificationItems.map((item) => item.str).join(" ");
+
+    expect(pricingText).toContain("LISTED TOTAL");
+    expect(pricingText).not.toContain("Specifications");
+    expect(specificationsText).toContain("Specifications");
+
+    const heading = specificationItems.find((item) => item.str === "Specifications");
+    const firstLabel = specificationItems.find((item) => item.str.replace(/\s/g, "") === "LISTINGID");
+
+    expect(heading).toBeDefined();
+    expect(firstLabel).toBeDefined();
+    if (!heading || !firstLabel) throw new Error("Specifications layout markers are missing.");
+
+    expect(heading.transform[5] - firstLabel.transform[5]).toBeGreaterThanOrEqual(20);
+  });
+
   it("renders a balanced first page with the listing image and Garage-orange accents", async () => {
     const page = await pdf.getPage(1);
     const operatorList = await page.getOperatorList();

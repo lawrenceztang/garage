@@ -292,6 +292,7 @@ const styles = StyleSheet.create({
     display: "flex",
     flexDirection: "row",
     flexWrap: "wrap",
+    marginTop: 10,
     borderTopWidth: 1,
     borderTopColor: colors.line,
   },
