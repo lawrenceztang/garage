@@ -6,7 +6,10 @@ import type { TextItem, TextMarkedContent } from "pdfjs-dist/types/src/display/a
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { InvoiceDocument } from "@/components/invoice-document";
+import { buildListingSpecifications } from "@/lib/listing-specifications";
 import type { GarageListing } from "@/lib/types";
+
+const fixtureTags = ["FREE_WARRANTY_3_MONTH"];
 
 const listing: GarageListing = {
   id: "d61b764a-32ca-4c2a-974b-bb754857691e",
@@ -56,13 +59,33 @@ const listing: GarageListing = {
   itemBrand: "Freightliner",
   isAuction: false,
   isPickupAvailable: true,
-  tags: [],
+  tags: fixtureTags,
   address: { state: "PA" },
   category: {
     name: "Engines and Pumpers",
     slug: "engines-and-pumpers",
     industry: "FIRE",
   },
+  specifications: buildListingSpecifications({
+    secondaryId: 482901,
+    itemAge: 2018,
+    tags: fixtureTags,
+    attributes: [
+      { attributeId: "0f5716f2-0d28-4516-a693-ecd1f4436f0f", value: "M2 106" },
+      { attributeId: "cf994aac-a927-4724-8e06-e2ce203e1b4c", value: "pumper-engine" },
+      { attributeId: "adacd047-7eb8-4200-a1fc-b31c916728e6", value: "Atlas" },
+      { attributeId: "76720e50-0ae7-4eb7-91a7-5647f81e875c", value: "Freightliner" },
+      { attributeId: "7d794d55-f1dd-4b5d-90ab-b277e202ceed", value: "580" },
+      { attributeId: "7f168d23-ba9b-4f9e-89e3-dcf6116ba1f7", value: "1500" },
+      { attributeId: "b26315c4-77ca-43f8-bb1f-6b0415ff7ce7", value: "1000" },
+      { attributeId: "a1b2c3d4-e5f6-7890-abcd-ef1234567891", value: "true" },
+      { attributeId: "c993fd59-8f8b-4800-abd8-b82664f84c61", value: "true" },
+      { attributeId: "e7061acf-fca9-45a5-9a1b-865df8dc8dc0", value: "true" },
+      { attributeId: "bf1e0441-ad13-4f8e-9c8f-bee12b50c235", value: "diesel" },
+      { attributeId: "c032cee3-6023-47e3-9e2e-2a878d19c1e7", value: "4-door-commercial" },
+      { attributeId: "d686a369-45e2-4b0e-b38d-c3e380011c40", value: "RED" },
+    ],
+  }),
   listingImages: [],
 };
 
@@ -160,9 +183,18 @@ describe("InvoiceDocument", () => {
     expect(text).toContain("2018 Atlas Freightliner 4x4 Pumper");
     expect(text).toContain("$248,500");
     expect(text).toContain("GRG-482901");
+    expect(text).toContain("580 miles");
+    expect(text).toContain("1,500 GPM");
+    expect(text).toContain("1,000 gal");
+    expect(text).toContain("M2 106");
+    expect(text).toContain("Pumper (Engine)");
+    expect(text).toContain("Free 3 month warranty");
     expect(text).toContain("1,500 GPM single-stage pump");
     expect(text).toContain("Listing description");
     expect(text.replace(/\s+/g, "")).not.toContain("PROFORMA");
+    expect(text).not.toContain("We only use");
+    expect(text).not.toContain("Prepared for");
+    expect(text).not.toContain("Invoice generator");
   });
 
   it("keeps the first-page layout inside the printable area", async () => {
@@ -193,6 +225,25 @@ describe("InvoiceDocument", () => {
       }));
 
     expect(layout).toMatchSnapshot();
+  });
+
+  it("keeps continuation-page content inside the printable area", async () => {
+    for (let pageNumber = 2; pageNumber <= pdf.numPages; pageNumber += 1) {
+      const page = await pdf.getPage(pageNumber);
+      const content = await page.getTextContent();
+      const positionedText = content.items.filter(isPositionedText);
+
+      for (const item of positionedText) {
+        const left = item.transform[4];
+        const right = left + item.width;
+        const baseline = item.transform[5];
+
+        expect(left, `page ${pageNumber}, left edge of “${item.str}”`).toBeGreaterThanOrEqual(44);
+        expect(right, `page ${pageNumber}, right edge of “${item.str}”`).toBeLessThanOrEqual(568);
+        expect(baseline, `page ${pageNumber}, baseline of “${item.str}”`).toBeGreaterThanOrEqual(22);
+        expect(baseline, `page ${pageNumber}, baseline of “${item.str}”`).toBeLessThanOrEqual(757);
+      }
+    }
   });
 
   it("renders a balanced first page with the listing image and Garage-orange accents", async () => {

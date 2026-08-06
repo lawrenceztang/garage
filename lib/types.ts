@@ -4,6 +4,12 @@ export type ListingImage = {
   url: string;
 };
 
+export type ListingSpecification = {
+  key: string;
+  label: string;
+  value: string;
+};
+
 export type GarageListing = {
   id: string;
   secondaryId: number | null;
@@ -24,5 +30,6 @@ export type GarageListing = {
     slug: string | null;
     industry: string | null;
   } | null;
+  specifications: ListingSpecification[];
   listingImages: ListingImage[];
 };

@@ -8,6 +8,12 @@ const GARAGE_HOSTS = new Set([
   "www.withgarage.com",
 ]);
 
+export const LISTING_URL_FORMAT =
+  "https://www.shopgarage.com/listing/{truck-name}-{listing-uuid}";
+
+export const INVALID_LISTING_URL_MESSAGE =
+  `Enter a Garage listing URL in this format: ${LISTING_URL_FORMAT}`;
+
 export function isListingId(value: string): boolean {
   return UUID_PATTERN.test(value) && value.match(UUID_PATTERN)?.[0] === value;
 }

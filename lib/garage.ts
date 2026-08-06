@@ -1,6 +1,10 @@
 import "server-only";
 
 import { isListingId } from "@/lib/listing-url";
+import {
+  buildListingSpecifications,
+  type RawListingAttribute,
+} from "@/lib/listing-specifications";
 import type { GarageListing, ListingImage } from "@/lib/types";
 
 const GARAGE_API_ORIGIN = "https://api.shopgarage.com";
@@ -50,6 +54,18 @@ function normalizeImages(value: unknown): ListingImage[] {
     .sort((a, b) => a.order - b.order);
 }
 
+function normalizeAttributes(value: unknown): RawListingAttribute[] {
+  if (!Array.isArray(value)) return [];
+
+  return value
+    .filter(isRecord)
+    .map((attribute) => ({
+      attributeId: stringOrNull(attribute.attributeId) ?? "",
+      value: stringOrNull(attribute.value) ?? "",
+    }))
+    .filter((attribute) => attribute.attributeId && attribute.value);
+}
+
 function normalizeListing(payload: unknown): GarageListing {
   if (!isRecord(payload)) {
     throw new GarageApiError("Garage returned an unexpected response.", 502);
@@ -64,21 +80,25 @@ function normalizeListing(payload: unknown): GarageListing {
 
   const address = isRecord(payload.address) ? payload.address : null;
   const category = isRecord(payload.category) ? payload.category : null;
+  const secondaryId = numberOrNull(payload.secondaryId);
+  const itemAge = numberOrNull(payload.itemAge);
+  const tags = Array.isArray(payload.tags)
+    ? payload.tags.filter((tag): tag is string => typeof tag === "string")
+    : [];
+  const attributes = normalizeAttributes(payload.ListingAttribute);
 
   return {
     id,
-    secondaryId: numberOrNull(payload.secondaryId),
+    secondaryId,
     status: stringOrNull(payload.status) ?? "UNKNOWN",
     listingTitle: title,
     listingDescription: stringOrNull(payload.listingDescription) ?? "No description provided.",
     sellingPrice: numberOrNull(payload.sellingPrice),
-    itemAge: numberOrNull(payload.itemAge),
+    itemAge,
     itemBrand: stringOrNull(payload.itemBrand),
     isAuction: payload.isAuction === true,
     isPickupAvailable: payload.isPickupAvailable === true,
-    tags: Array.isArray(payload.tags)
-      ? payload.tags.filter((tag): tag is string => typeof tag === "string")
-      : [],
+    tags,
     address: address
       ? {
           state: stringOrNull(address.state),
@@ -91,6 +111,7 @@ function normalizeListing(payload: unknown): GarageListing {
           industry: stringOrNull(category.industry),
         }
       : null,
+    specifications: buildListingSpecifications({ secondaryId, itemAge, tags, attributes }),
     listingImages: normalizeImages(payload.listingImages),
   };
 }

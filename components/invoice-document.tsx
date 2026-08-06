@@ -10,6 +10,7 @@ import {
 } from "@react-pdf/renderer";
 
 import type { GarageListing } from "@/lib/types";
+import { getSpecification } from "@/lib/listing-specifications";
 
 const colors = {
   ink: "#171916",
@@ -284,6 +285,42 @@ const styles = StyleSheet.create({
   descriptionHeader: {
     marginBottom: 18,
   },
+  specificationsSection: {
+    marginBottom: 24,
+  },
+  specificationsGrid: {
+    display: "flex",
+    flexDirection: "row",
+    flexWrap: "wrap",
+    borderTopWidth: 1,
+    borderTopColor: colors.line,
+  },
+  specification: {
+    width: "50%",
+    paddingTop: 7,
+    paddingRight: 10,
+    paddingBottom: 7,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.line,
+  },
+  specificationRight: {
+    paddingRight: 0,
+    paddingLeft: 12,
+    borderLeftWidth: 1,
+    borderLeftColor: colors.line,
+  },
+  specificationLabel: {
+    marginBottom: 2,
+    color: colors.subtle,
+    fontSize: 6.2,
+    fontFamily: "Helvetica-Bold",
+    letterSpacing: 0.7,
+    textTransform: "uppercase",
+  },
+  specificationValue: {
+    fontSize: 8.3,
+    fontFamily: "Helvetica-Bold",
+  },
   pageTitle: {
     marginBottom: 8,
     fontSize: 23,
@@ -426,6 +463,9 @@ export function InvoiceDocument({ listing, heroImage, issuedAt }: InvoiceDocumen
   const price = formatCurrency(listing.sellingPrice);
   const description = parseDescription(listing.listingDescription);
   const location = listing.address?.state ? `${listing.address.state}, USA` : "United States";
+  const mileage = getSpecification(listing.specifications, "mileage") ?? "Not listed";
+  const pumpSize = getSpecification(listing.specifications, "pump_size") ?? "Not listed";
+  const tankSize = getSpecification(listing.specifications, "tank_size") ?? "Not listed";
 
   return (
     <Document
@@ -474,20 +514,20 @@ export function InvoiceDocument({ listing, heroImage, issuedAt }: InvoiceDocumen
 
         <View style={styles.facts}>
           <View style={[styles.fact, styles.factFirst]}>
-            <Text style={styles.factLabel}>Year</Text>
-            <Text style={styles.factValue}>{listing.itemAge ?? "Not listed"}</Text>
+            <Text style={styles.factLabel}>Mileage</Text>
+            <Text style={styles.factValue}>{mileage}</Text>
           </View>
           <View style={styles.fact}>
-            <Text style={styles.factLabel}>Make</Text>
-            <Text style={styles.factValue}>{listing.itemBrand ?? "Not listed"}</Text>
+            <Text style={styles.factLabel}>Pump size</Text>
+            <Text style={styles.factValue}>{pumpSize}</Text>
           </View>
           <View style={styles.fact}>
-            <Text style={styles.factLabel}>Location</Text>
-            <Text style={styles.factValue}>{location}</Text>
+            <Text style={styles.factLabel}>Tank size</Text>
+            <Text style={styles.factValue}>{tankSize}</Text>
           </View>
           <View style={[styles.fact, styles.factLast]}>
-            <Text style={styles.factLabel}>Listing status</Text>
-            <Text style={styles.factValue}>{listing.status}</Text>
+            <Text style={styles.factLabel}>Location</Text>
+            <Text style={styles.factValue}>{location}</Text>
           </View>
         </View>
 
@@ -524,6 +564,23 @@ export function InvoiceDocument({ listing, heroImage, issuedAt }: InvoiceDocumen
 
       <Page size="LETTER" style={styles.page} wrap>
         <Header />
+        <View style={styles.specificationsSection} wrap={false}>
+          <Text style={styles.pageTitle}>Specifications</Text>
+          <View style={styles.specificationsGrid}>
+            {listing.specifications.map((specification, index) => (
+              <View
+                key={specification.key}
+                style={[
+                  styles.specification,
+                  index % 2 === 1 ? styles.specificationRight : {},
+                ]}
+              >
+                <Text style={styles.specificationLabel}>{specification.label}</Text>
+                <Text style={styles.specificationValue}>{specification.value}</Text>
+              </View>
+            ))}
+          </View>
+        </View>
         <View style={styles.descriptionHeader}>
           <Text style={styles.pageTitle}>Listing description</Text>
         </View>

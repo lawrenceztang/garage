@@ -10,7 +10,12 @@ import {
   ExternalIcon,
   LinkIcon,
 } from "@/components/icons";
-import { extractListingId, listingUrl } from "@/lib/listing-url";
+import {
+  extractListingId,
+  INVALID_LISTING_URL_MESSAGE,
+  listingUrl,
+} from "@/lib/listing-url";
+import { getSpecification } from "@/lib/listing-specifications";
 import type { GarageListing } from "@/lib/types";
 
 const SAMPLE_ID = "f0aafdcc-73b1-4cd0-bc14-36f1a722df30";
@@ -122,7 +127,7 @@ export function InvoiceGenerator() {
 
     if (!id) {
       setListing(null);
-      setError("Paste a Garage listing URL containing a valid listing ID.");
+      setError(INVALID_LISTING_URL_MESSAGE);
       setState("error");
       return;
     }
@@ -168,6 +173,9 @@ export function InvoiceGenerator() {
   }
 
   const canonicalUrl = listing ? listingUrl(listing) : "";
+  const mileage = listing ? getSpecification(listing.specifications, "mileage") : null;
+  const pumpSize = listing ? getSpecification(listing.specifications, "pump_size") : null;
+  const tankSize = listing ? getSpecification(listing.specifications, "tank_size") : null;
 
   return (
     <main>
@@ -256,9 +264,9 @@ export function InvoiceGenerator() {
               <p className="listing-price">{formatCurrency(listing.sellingPrice)}</p>
 
               <dl className="detail-grid">
-                <div><dt>Year</dt><dd>{listing.itemAge ?? "—"}</dd></div>
-                <div><dt>Make</dt><dd>{listing.itemBrand ?? "—"}</dd></div>
-                <div><dt>Listing #</dt><dd>{listing.secondaryId ?? listing.id.slice(0, 8).toUpperCase()}</dd></div>
+                <div><dt>Mileage</dt><dd>{mileage ?? "—"}</dd></div>
+                <div><dt>Pump size</dt><dd>{pumpSize ?? "—"}</dd></div>
+                <div><dt>Tank size</dt><dd>{tankSize ?? "—"}</dd></div>
               </dl>
 
               <p className="listing-description">
