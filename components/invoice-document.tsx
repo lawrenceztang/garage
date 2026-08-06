@@ -9,8 +9,8 @@ import {
   View,
 } from "@react-pdf/renderer";
 
+import { selectPrimarySpecifications } from "@/lib/primary-specifications";
 import type { GarageListing } from "@/lib/types";
-import { getSpecification } from "@/lib/listing-specifications";
 
 const colors = {
   ink: "#171916",
@@ -464,9 +464,7 @@ export function InvoiceDocument({ listing, heroImage, issuedAt }: InvoiceDocumen
   const price = formatCurrency(listing.sellingPrice);
   const description = parseDescription(listing.listingDescription);
   const location = listing.address?.state ? `${listing.address.state}, USA` : "United States";
-  const mileage = getSpecification(listing.specifications, "mileage") ?? "Not listed";
-  const pumpSize = getSpecification(listing.specifications, "pump_size") ?? "Not listed";
-  const tankSize = getSpecification(listing.specifications, "tank_size") ?? "Not listed";
+  const primarySpecifications = selectPrimarySpecifications(listing);
 
   return (
     <Document
@@ -514,18 +512,15 @@ export function InvoiceDocument({ listing, heroImage, issuedAt }: InvoiceDocumen
         </View>
 
         <View style={styles.facts}>
-          <View style={[styles.fact, styles.factFirst]}>
-            <Text style={styles.factLabel}>Mileage</Text>
-            <Text style={styles.factValue}>{mileage}</Text>
-          </View>
-          <View style={styles.fact}>
-            <Text style={styles.factLabel}>Pump size</Text>
-            <Text style={styles.factValue}>{pumpSize}</Text>
-          </View>
-          <View style={styles.fact}>
-            <Text style={styles.factLabel}>Tank size</Text>
-            <Text style={styles.factValue}>{tankSize}</Text>
-          </View>
+          {primarySpecifications.map((specification, index) => (
+            <View
+              key={specification.key}
+              style={[styles.fact, index === 0 ? styles.factFirst : {}]}
+            >
+              <Text style={styles.factLabel}>{specification.label}</Text>
+              <Text style={styles.factValue}>{specification.value}</Text>
+            </View>
+          ))}
           <View style={[styles.fact, styles.factLast]}>
             <Text style={styles.factLabel}>Location</Text>
             <Text style={styles.factValue}>{location}</Text>

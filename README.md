@@ -7,7 +7,7 @@ A polished Next.js take-home project that turns a public Garage marketplace list
 - Accepts current Garage URLs (`/listing/{title}-{uuid}`), the assignment's shorter `/listing/{uuid}` format, or a bare listing UUID.
 - Retrieves live listing details through a same-origin Next.js route, avoiding Garage's browser CORS restriction.
 - Validates the pasted listing URL, generates the invoice, and starts the PDF download in one step with inline success or error feedback.
-- Generates a multi-page, server-rendered invoice with the listing photo, price, full seller description, and structured vehicle specifications such as model, mileage, pump/tank size, drivetrain, fuel, and warranty.
+- Generates a multi-page, server-rendered invoice with the listing photo, price, full seller description, and structured vehicle specifications. The first-page facts adapt to the vehicle type—for example aerial length for ladders, tank capacity for tenders, and engine hours for ambulances.
 - Handles malformed URLs, missing listings, API timeouts, missing prices, and unavailable images without breaking the flow.
 
 ## Run locally

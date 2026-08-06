@@ -30,4 +30,22 @@ describe("Garage listing specifications", () => {
     expect(getSpecification(specifications, "service_records")).toBeNull();
     expect(getSpecification(specifications, "warranty")).toBe("Free 3 month warranty");
   });
+
+  it.each([
+    ["aerial-ladder", "Aerial (Ladder)"],
+    ["tanker-tender", "Tanker (Tender)"],
+    ["type-1", "Type I"],
+    ["rescue-pumper", "Rescue Pumper"],
+  ])("uses Garage's official label for the %s vehicle type", (rawValue, label) => {
+    const specifications = buildListingSpecifications({
+      secondaryId: null,
+      itemAge: null,
+      tags: [],
+      attributes: [
+        { attributeId: "cf994aac-a927-4724-8e06-e2ce203e1b4c", value: rawValue },
+      ],
+    });
+
+    expect(getSpecification(specifications, "vehicle_type")).toBe(label);
+  });
 });

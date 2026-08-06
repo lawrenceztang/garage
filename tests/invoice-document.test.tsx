@@ -272,6 +272,57 @@ describe("InvoiceDocument", () => {
     expect(heading.transform[5] - firstLabel.transform[5]).toBeGreaterThanOrEqual(20);
   });
 
+  it("renders vehicle-specific headline facts on the first page", async () => {
+    const aerialListing: GarageListing = {
+      ...listing,
+      listingTitle: "2018 Atlas 100 ft Quint",
+      category: {
+        name: "Ladders, Aerials, and Quints",
+        slug: "ladders-aerials-and-quints",
+        industry: "FIRE",
+      },
+      specifications: [
+        ...listing.specifications.map((item) =>
+          item.key === "vehicle_type" ? { ...item, value: "Quint" } : item,
+        ),
+        { key: "aerial_length", label: "Aerial length", value: "100 ft" },
+      ],
+    };
+    const document = React.createElement(InvoiceDocument, {
+      listing: aerialListing,
+      heroImage: makeTestHero(),
+      issuedAt: "2026-08-05T12:00:00.000Z",
+    });
+    const buffer = await renderToBuffer(
+      document as unknown as Parameters<typeof renderToBuffer>[0],
+    );
+    const aerialTask = getDocument({
+      data: Uint8Array.from(buffer),
+      standardFontDataUrl: new URL(
+        "../node_modules/pdfjs-dist/standard_fonts/",
+        import.meta.url,
+      ).href,
+      useSystemFonts: true,
+    });
+    const aerialPdf = await aerialTask.promise;
+
+    try {
+      const firstPage = await aerialPdf.getPage(1);
+      const content = await firstPage.getTextContent();
+      const firstPageText = content.items
+        .filter(isPositionedText)
+        .map((item) => item.str)
+        .join(" ");
+      const compactText = firstPageText.replace(/\s/g, "");
+
+      expect(firstPageText).toContain("100 ft");
+      expect(compactText).toContain("AERIALLENGTH");
+      expect(compactText).not.toContain("TANKSIZE");
+    } finally {
+      await aerialTask.destroy();
+    }
+  });
+
   it("renders a balanced first page with the listing image and Garage-orange accents", async () => {
     const page = await pdf.getPage(1);
     const operatorList = await page.getOperatorList();
