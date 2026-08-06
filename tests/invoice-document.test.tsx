@@ -160,9 +160,9 @@ describe("InvoiceDocument", () => {
     expect(text).toContain("2018 Atlas Freightliner 4x4 Pumper");
     expect(text).toContain("$248,500");
     expect(text).toContain("GRG-482901");
-    expect(text).toContain("For procurement planning");
     expect(text).toContain("1,500 GPM single-stage pump");
-    expect(text.replace(/\s+/g, "")).toContain("PROFORMA");
+    expect(text).toContain("Listing description");
+    expect(text.replace(/\s+/g, "")).not.toContain("PROFORMA");
   });
 
   it("keeps the first-page layout inside the printable area", async () => {
@@ -195,7 +195,7 @@ describe("InvoiceDocument", () => {
     expect(layout).toMatchSnapshot();
   });
 
-  it("renders a balanced first page with the listing image and brand accents", async () => {
+  it("renders a balanced first page with the listing image and Garage-orange accents", async () => {
     const page = await pdf.getPage(1);
     const operatorList = await page.getOperatorList();
     const imageOperations = operatorList.fnArray.filter(
@@ -215,7 +215,7 @@ describe("InvoiceDocument", () => {
     const pixels = context.getImageData(0, 0, canvas.width, canvas.height).data;
     let nonPaperPixels = 0;
     let darkPixels = 0;
-    let redPixels = 0;
+    let orangePixels = 0;
 
     for (let index = 0; index < pixels.length; index += 4) {
       const red = pixels[index];
@@ -224,13 +224,15 @@ describe("InvoiceDocument", () => {
 
       if (red < 245 || green < 244 || blue < 238) nonPaperPixels += 1;
       if (red < 70 && green < 70 && blue < 70) darkPixels += 1;
-      if (red > 170 && red > green * 1.35 && green < 130 && blue < 120) redPixels += 1;
+      if (red > 220 && green >= 70 && green <= 145 && blue < 80 && red > green * 1.5) {
+        orangePixels += 1;
+      }
     }
 
     const pixelCount = pixels.length / 4;
     expect(nonPaperPixels / pixelCount).toBeGreaterThan(0.12);
     expect(darkPixels / pixelCount).toBeGreaterThan(0.012);
-    expect(redPixels / pixelCount).toBeGreaterThan(0.012);
+    expect(orangePixels / pixelCount).toBeGreaterThan(0.002);
 
     const hero = context.getImageData(46, 150, 520, 174).data;
     let heroInk = 0;

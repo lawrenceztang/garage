@@ -43,12 +43,10 @@ function InvoiceMockup({ listing }: { listing: GarageListing | null }) {
       <div className="invoice-paper">
         <div className="paper-header">
           <Brand compact />
-          <span>PRO FORMA</span>
         </div>
         <div className="paper-rule" />
         <div className="paper-meta">
           <span>INVOICE</span>
-          <span>FOR BOARD REVIEW</span>
         </div>
         {image ? (
           // The source comes from Garage's own listing API.
@@ -69,14 +67,6 @@ function InvoiceMockup({ listing }: { listing: GarageListing | null }) {
           <span>Listed price</span>
           <strong>{price}</strong>
         </div>
-        <div className="paper-footer">
-          <span>SHOPGARAGE.COM</span>
-          <span>01</span>
-        </div>
-      </div>
-      <div className="ready-stamp">
-        <CheckIcon />
-        PDF READY
       </div>
     </div>
   );
@@ -97,8 +87,8 @@ function TruckDrawing() {
       <circle cx="300" cy="144" r="21" fill="#f4f0e7" stroke="currentColor" strokeWidth="5" />
       <circle cx="300" cy="144" r="7" fill="currentColor" />
       <path d="M64 124H47v-17h17M355 126h14" fill="none" stroke="currentColor" strokeWidth="4" />
-      <circle cx="348" cy="98" r="6" fill="#e44b34" />
-      <circle cx="207" cy="63" r="6" fill="#e44b34" />
+      <circle cx="348" cy="98" r="6" fill="#f97315" />
+      <circle cx="207" cy="63" r="6" fill="#f97315" />
     </svg>
   );
 }
@@ -189,12 +179,9 @@ export function InvoiceGenerator() {
 
       <div id="top" className="page-grid">
         <section className="hero-copy">
-          <div className="eyebrow"><span>Procurement, simplified</span></div>
-          <h1>
-            From listing to <em>boardroom.</em>
-          </h1>
+          <h1>Create a PDF invoice.</h1>
           <p className="hero-lede">
-            Create a clean, approval-ready invoice from any Garage fire truck listing—in seconds.
+            Paste any Garage fire truck listing to create a clean, board-ready invoice.
           </p>
 
           <form className="url-form" onSubmit={handleSubmit} noValidate>
@@ -210,7 +197,7 @@ export function InvoiceGenerator() {
                 placeholder="https://www.shopgarage.com/listing/..."
                 value={input}
                 onChange={(event) => setInput(event.target.value)}
-                aria-describedby={state === "error" ? "form-error" : "form-help"}
+                aria-describedby={state === "error" ? "form-error" : undefined}
                 aria-invalid={state === "error"}
               />
               <button className="submit-button" type="submit" disabled={state === "loading"}>
@@ -219,9 +206,7 @@ export function InvoiceGenerator() {
               </button>
             </div>
             <div className="form-caption">
-              <p id={state === "error" ? "form-error" : "form-help"} role={state === "error" ? "alert" : undefined}>
-                {state === "error" ? error : "We only use the URL to retrieve public listing details."}
-              </p>
+              {state === "error" && <p id="form-error" role="alert">{error}</p>}
               <button type="button" className="sample-button" onClick={useSample}>
                 Try an example
                 <ArrowIcon />
@@ -232,11 +217,6 @@ export function InvoiceGenerator() {
         </section>
 
         <section className="hero-visual" aria-label="Invoice preview">
-          <div className="visual-caption">
-            <span>PREVIEW / 01</span>
-            <span className="caption-line" />
-            <span>LETTER · PDF</span>
-          </div>
           <InvoiceMockup listing={listing} />
         </section>
       </div>
@@ -301,10 +281,6 @@ export function InvoiceGenerator() {
         </section>
       )}
 
-      <footer>
-        <Brand compact />
-        <span>Invoice Desk · 2026</span>
-      </footer>
     </main>
   );
 }

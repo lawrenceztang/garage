@@ -1,4 +1,4 @@
-# Garage Invoice Desk
+# Garage Invoice Generator
 
 A polished Next.js take-home project that turns a public Garage marketplace listing into a board-ready, downloadable PDF invoice.
 
@@ -7,7 +7,7 @@ A polished Next.js take-home project that turns a public Garage marketplace list
 - Accepts current Garage URLs (`/listing/{title}-{uuid}`), the assignment's shorter `/listing/{uuid}` format, or a bare listing UUID.
 - Retrieves live listing details through a same-origin Next.js route, avoiding Garage's browser CORS restriction.
 - Shows the buyer a review screen with the live photo, title, price, category, location, and description.
-- Generates a multi-page, server-rendered pro forma PDF with the full seller description and procurement disclaimer.
+- Generates a multi-page, server-rendered invoice with the listing photo, price, vehicle details, and full seller description.
 - Handles malformed URLs, missing listings, API timeouts, missing prices, and unavailable images without breaking the flow.
 
 ## Run locally
@@ -35,7 +35,7 @@ The invoice tests render a real PDF from a deterministic listing fixture, parse 
 - `GET /api/listings/[id]` validates the UUID, calls `https://api.shopgarage.com/listings/{id}` on the server, and returns a deliberately normalized subset of the response.
 - `GET /api/invoices/[id]` fetches the listing again so invoice data cannot be altered by the browser, optionally embeds the first listing image, and renders the PDF with `@react-pdf/renderer`.
 - Both upstream calls use timeouts and no-store caching because price and listing status can change.
-- The PDF is labeled **pro forma / for review only**: shipping, taxes, availability, and final transaction terms still belong in Garage's purchase flow.
+- The generated invoice uses live listing data; final availability and transaction terms remain in Garage's purchase flow.
 
 ## Deploy
 

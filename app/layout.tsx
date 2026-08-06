@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Invoice Desk — Garage",
+  title: "Invoice Generator | Garage",
   description: "Turn any Garage listing into a board-ready PDF invoice.",
 };
 
