@@ -5,7 +5,6 @@ import { FormEvent, useRef, useState } from "react";
 import { Brand } from "@/components/brand";
 import {
   ArrowIcon,
-  CheckIcon,
   DownloadIcon,
   LinkIcon,
 } from "@/components/icons";
@@ -13,32 +12,13 @@ import {
   extractListingId,
   INVALID_LISTING_URL_MESSAGE,
 } from "@/lib/listing-url";
-import { getSpecification } from "@/lib/listing-specifications";
-import type { GarageListing } from "@/lib/types";
 
 const SAMPLE_ID = "f0aafdcc-73b1-4cd0-bc14-36f1a722df30";
 const SAMPLE_URL = `https://www.shopgarage.com/listing/2025-MidWest-Freightliner-4x4-Pumper-${SAMPLE_ID}`;
 
 type RequestState = "idle" | "loading" | "success" | "error";
 
-function formatCurrency(value: number | null) {
-  if (value === null) return "Contact for price";
-  return new Intl.NumberFormat("en-US", {
-    style: "currency",
-    currency: "USD",
-    maximumFractionDigits: 0,
-  }).format(value);
-}
-
-function sentenceCase(value: string) {
-  return value.charAt(0).toUpperCase() + value.slice(1).toLowerCase();
-}
-
-function InvoiceMockup({ listing }: { listing: GarageListing | null }) {
-  const title = listing?.listingTitle ?? "Your truck listing";
-  const price = listing ? formatCurrency(listing.sellingPrice) : "$—";
-  const image = listing?.listingImages[0]?.url;
-
+function InvoiceMockup() {
   return (
     <div className="mockup-wrap" aria-hidden="true">
       <div className="paper-shadow paper-shadow-one" />
@@ -51,24 +31,18 @@ function InvoiceMockup({ listing }: { listing: GarageListing | null }) {
         <div className="paper-meta">
           <span>INVOICE</span>
         </div>
-        {image ? (
-          // The source comes from Garage's own listing API.
-          // eslint-disable-next-line @next/next/no-img-element
-          <img className="paper-photo" src={image} alt="" />
-        ) : (
-          <div className="paper-photo-placeholder">
-            <TruckDrawing />
-          </div>
-        )}
+        <div className="paper-photo-placeholder">
+          <TruckDrawing />
+        </div>
         <p className="paper-kicker">LISTED EQUIPMENT</p>
-        <h2>{title}</h2>
+        <h2>Your truck listing</h2>
         <div className="paper-lines">
           <span />
           <span />
         </div>
         <div className="paper-total">
           <span>Listed price</span>
-          <strong>{price}</strong>
+          <strong>$—</strong>
         </div>
       </div>
     </div>
@@ -96,35 +70,21 @@ function TruckDrawing() {
   );
 }
 
-function LoadingCard() {
-  return (
-    <section className="result-shell loading-shell" aria-label="Loading listing" aria-live="polite">
-      <div className="skeleton skeleton-image" />
-      <div className="skeleton-copy">
-        <div className="skeleton skeleton-label" />
-        <div className="skeleton skeleton-title" />
-        <div className="skeleton skeleton-title short" />
-        <div className="skeleton skeleton-price" />
-        <div className="skeleton skeleton-text" />
-        <div className="skeleton skeleton-text short" />
-      </div>
-      <span className="sr-only">Fetching live listing details from Garage…</span>
-    </section>
-  );
+function downloadFilename(response: Response, id: string) {
+  const disposition = response.headers.get("content-disposition");
+  return disposition?.match(/filename="([^"]+)"/i)?.[1] ?? `garage-listing-${id}-invoice.pdf`;
 }
 
 export function InvoiceGenerator() {
   const [input, setInput] = useState("");
   const [state, setState] = useState<RequestState>("idle");
-  const [listing, setListing] = useState<GarageListing | null>(null);
   const [error, setError] = useState("");
   const requestCounter = useRef(0);
 
-  async function loadListing(value: string) {
+  async function downloadInvoice(value: string) {
     const id = extractListingId(value);
 
     if (!id) {
-      setListing(null);
       setError(INVALID_LISTING_URL_MESSAGE);
       setState("error");
       return;
@@ -132,47 +92,49 @@ export function InvoiceGenerator() {
 
     const requestId = ++requestCounter.current;
     setError("");
-    setListing(null);
     setState("loading");
 
     try {
-      const response = await fetch(`/api/listings/${id}`);
-      const payload = (await response.json()) as GarageListing | { error?: string };
+      const response = await fetch(`/api/invoices/${id}`);
 
       if (!response.ok) {
-        throw new Error("error" in payload && payload.error ? payload.error : "Unable to load listing.");
+        const payload = (await response.json().catch(() => null)) as { error?: string } | null;
+        throw new Error(payload?.error ?? "The invoice could not be generated. Please try again.");
       }
 
       if (requestId !== requestCounter.current) return;
-      setListing(payload as GarageListing);
-      setState("success");
+      const file = await response.blob();
+      if (requestId !== requestCounter.current) return;
+      const objectUrl = URL.createObjectURL(file);
+      const link = document.createElement("a");
+      link.href = objectUrl;
+      link.download = downloadFilename(response, id);
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(objectUrl), 1_000);
 
-      window.setTimeout(() => {
-        document.getElementById("invoice-result")?.scrollIntoView({
-          behavior: "smooth",
-          block: "start",
-        });
-      }, 80);
+      setState("success");
     } catch (caughtError) {
       if (requestId !== requestCounter.current) return;
-      setError(caughtError instanceof Error ? caughtError.message : "Unable to load listing.");
+      setError(
+        caughtError instanceof Error
+          ? caughtError.message
+          : "The invoice could not be generated. Please try again.",
+      );
       setState("error");
     }
   }
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    void loadListing(input);
+    void downloadInvoice(input);
   }
 
   function useSample() {
     setInput(SAMPLE_URL);
-    void loadListing(SAMPLE_URL);
+    void downloadInvoice(SAMPLE_URL);
   }
-
-  const mileage = listing ? getSpecification(listing.specifications, "mileage") : null;
-  const pumpSize = listing ? getSpecification(listing.specifications, "pump_size") : null;
-  const tankSize = listing ? getSpecification(listing.specifications, "tank_size") : null;
 
   return (
     <main>
@@ -186,7 +148,7 @@ export function InvoiceGenerator() {
         <section className="hero-copy">
           <h1>Create a PDF invoice.</h1>
           <p className="hero-lede">
-            Paste any Garage fire truck listing to create a clean, board-ready invoice.
+            Paste any Garage fire truck listing to download a clean, board-ready invoice.
           </p>
 
           <form className="url-form" onSubmit={handleSubmit} noValidate>
@@ -201,19 +163,33 @@ export function InvoiceGenerator() {
                 autoComplete="url"
                 placeholder="https://www.shopgarage.com/listing/..."
                 value={input}
-                onChange={(event) => setInput(event.target.value)}
-                aria-describedby={state === "error" ? "form-error" : undefined}
+                onChange={(event) => {
+                  setInput(event.target.value);
+                  if (state !== "loading") {
+                    setError("");
+                    setState("idle");
+                  }
+                }}
+                aria-describedby={
+                  state === "error" ? "form-error" : state === "success" ? "form-status" : undefined
+                }
                 aria-invalid={state === "error"}
               />
               <button className="submit-button" type="submit" disabled={state === "loading"}>
-                <span>{state === "loading" ? "Fetching" : "Create invoice"}</span>
-                {state === "loading" ? <span className="button-spinner" /> : <ArrowIcon />}
+                <span>{state === "loading" ? "Preparing PDF" : "Download invoice"}</span>
+                {state === "loading" ? <span className="button-spinner" /> : <DownloadIcon />}
               </button>
             </div>
             <div className="form-caption">
               {state === "error" && <p id="form-error" role="alert">{error}</p>}
-              <button type="button" className="sample-button" onClick={useSample}>
-                Try an example
+              {state === "success" && <p id="form-status" role="status">Invoice downloaded.</p>}
+              <button
+                type="button"
+                className="sample-button"
+                onClick={useSample}
+                disabled={state === "loading"}
+              >
+                Download example
                 <ArrowIcon />
               </button>
             </div>
@@ -222,67 +198,9 @@ export function InvoiceGenerator() {
         </section>
 
         <section className="hero-visual" aria-label="Invoice preview">
-          <InvoiceMockup listing={listing} />
+          <InvoiceMockup />
         </section>
       </div>
-
-      {state === "loading" && <LoadingCard />}
-
-      {state === "success" && listing && (
-        <section id="invoice-result" className="result-section" aria-live="polite">
-          <div className="result-heading">
-            <div>
-              <span className="success-chip"><CheckIcon /> Invoice ready</span>
-              <h2>Review before you download.</h2>
-            </div>
-          </div>
-
-          <article className="result-card">
-            <div className="listing-image-wrap">
-              {listing.listingImages[0] ? (
-                // The source comes from Garage's own listing API.
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={listing.listingImages[0].url} alt={listing.listingTitle} />
-              ) : (
-                <div className="image-fallback"><TruckDrawing /></div>
-              )}
-              <span className="listing-status">
-                <span />
-                {sentenceCase(listing.status)} listing
-              </span>
-            </div>
-
-            <div className="listing-content">
-              <div className="listing-overline">
-                <span>{listing.category?.name ?? "Specialty equipment"}</span>
-                {listing.address?.state && <span>{listing.address.state}</span>}
-              </div>
-              <h3>{listing.listingTitle}</h3>
-              <p className="listing-price">{formatCurrency(listing.sellingPrice)}</p>
-
-              <dl className="detail-grid">
-                <div><dt>Mileage</dt><dd>{mileage ?? "—"}</dd></div>
-                <div><dt>Pump size</dt><dd>{pumpSize ?? "—"}</dd></div>
-                <div><dt>Tank size</dt><dd>{tankSize ?? "—"}</dd></div>
-              </dl>
-
-              <p className="listing-description">
-                {listing.listingDescription.split(/\n\s*\n/)[0]}
-              </p>
-
-              <div className="result-actions">
-                <a className="download-button" href={`/api/invoices/${listing.id}`}>
-                  <DownloadIcon />
-                  Download invoice
-                  <span>PDF</span>
-                </a>
-              </div>
-            </div>
-          </article>
-
-        </section>
-      )}
-
     </main>
   );
 }
