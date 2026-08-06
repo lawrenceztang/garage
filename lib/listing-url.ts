@@ -44,17 +44,3 @@ export function extractListingId(value: string): string | null {
   const match = listingPath?.[1].match(UUID_PATTERN);
   return match?.[0].toLowerCase() ?? null;
 }
-
-export function listingUrl(listing: Pick<GarageListingLike, "id" | "listingTitle">) {
-  const slug = listing.listingTitle
-    .trim()
-    .replace(/[^a-zA-Z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "");
-
-  return `https://www.shopgarage.com/listing/${slug ? `${slug}-` : ""}${listing.id}`;
-}
-
-type GarageListingLike = {
-  id: string;
-  listingTitle: string;
-};

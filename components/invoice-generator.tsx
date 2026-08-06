@@ -7,13 +7,11 @@ import {
   ArrowIcon,
   CheckIcon,
   DownloadIcon,
-  ExternalIcon,
   LinkIcon,
 } from "@/components/icons";
 import {
   extractListingId,
   INVALID_LISTING_URL_MESSAGE,
-  listingUrl,
 } from "@/lib/listing-url";
 import { getSpecification } from "@/lib/listing-specifications";
 import type { GarageListing } from "@/lib/types";
@@ -172,7 +170,6 @@ export function InvoiceGenerator() {
     void loadListing(SAMPLE_URL);
   }
 
-  const canonicalUrl = listing ? listingUrl(listing) : "";
   const mileage = listing ? getSpecification(listing.specifications, "mileage") : null;
   const pumpSize = listing ? getSpecification(listing.specifications, "pump_size") : null;
   const tankSize = listing ? getSpecification(listing.specifications, "tank_size") : null;
@@ -278,9 +275,6 @@ export function InvoiceGenerator() {
                   <DownloadIcon />
                   Download invoice
                   <span>PDF</span>
-                </a>
-                <a className="source-link" href={canonicalUrl} target="_blank" rel="noreferrer">
-                  View original listing <ExternalIcon />
                 </a>
               </div>
             </div>

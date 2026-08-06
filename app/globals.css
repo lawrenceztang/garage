@@ -683,15 +683,12 @@ main {
   width: 100%;
   margin-top: auto;
   padding-top: 30px;
-  display: flex;
-  align-items: center;
-  gap: 22px;
 }
 
 .download-button {
+  width: 100%;
   min-height: 54px;
   padding: 0 16px 0 19px;
-  flex: 1;
   display: inline-flex;
   align-items: center;
   justify-content: flex-start;
@@ -722,22 +719,6 @@ main {
   border-radius: 3px;
   font-size: 8px;
   letter-spacing: 0.12em;
-}
-
-.source-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 10px;
-  font-weight: 800;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 4px;
-  white-space: nowrap;
-}
-
-.source-link svg {
-  width: 14px;
-  height: 14px;
 }
 
 .loading-shell {
@@ -845,15 +826,6 @@ main {
     padding: 38px;
   }
 
-  .result-actions {
-    align-items: stretch;
-    flex-direction: column;
-    gap: 14px;
-  }
-
-  .source-link {
-    align-self: flex-start;
-  }
 }
 
 @media (max-width: 880px) {
@@ -916,15 +888,6 @@ main {
 
   .listing-content {
     min-height: 510px;
-  }
-
-  .result-actions {
-    align-items: center;
-    flex-direction: row;
-  }
-
-  .source-link {
-    align-self: auto;
   }
 
   .loading-shell {
@@ -1052,15 +1015,6 @@ main {
 
   .detail-grid dd {
     font-size: 11px;
-  }
-
-  .result-actions {
-    align-items: stretch;
-    flex-direction: column;
-  }
-
-  .source-link {
-    align-self: flex-start;
   }
 
   .loading-shell {

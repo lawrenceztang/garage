@@ -49,13 +49,3 @@ export function CheckIcon(props: IconProps) {
     </svg>
   );
 }
-
-export function ExternalIcon(props: IconProps) {
-  return (
-    <svg {...baseProps} {...props}>
-      <path d="M14 5h5v5" />
-      <path d="m10 14 9-9" />
-      <path d="M19 14v5H5V5h5" />
-    </svg>
-  );
-}
